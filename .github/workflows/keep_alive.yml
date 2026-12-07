@@ -1,0 +1,21 @@
+name: Keep 3 Streamlit Apps Awake
+
+on:
+  schedule:
+    # 每 6 小時自動執行一次（每天 4 次，確保永遠不會超過 12 小時閒置上限）
+    - cron: '0 */6 * * *'
+  # 允許隨時在 GitHub 網頁手動按按鈕測試執行
+  workflow_dispatch:
+
+jobs:
+  wake-up:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wake up Streamlit Apps with Real Browser
+        uses: gpenessot/streamlit-keep-alive@v1
+        with:
+          app-urls: |
+            https://chang-finance.streamlit.app
+            https://chang-hk-hiking.streamlit.app
+           https://chang-family-budget.streamlit.app
+          timeout: 60
