@@ -2,20 +2,37 @@ name: Keep 3 Streamlit Apps Awake
 
 on:
   schedule:
-    # 每 6 小時自動執行一次（每天 4 次，確保永遠不會超過 12 小時閒置上限）
     - cron: '0 */6 * * *'
-  # 允許隨時在 GitHub 網頁手動按按鈕測試執行
   workflow_dispatch:
 
 jobs:
   wake-up:
     runs-on: ubuntu-latest
     steps:
-      - name: Wake up Streamlit Apps with Real Browser
-        uses: gpenessot/streamlit-keep-alive@v1
-        with:
-          app-urls: |
-            https://chang-finance.streamlit.app
-            https://chang-hk-hiking.streamlit.app
-           https://chang-family-budget.streamlit.app
-          timeout: 60
+      - name: Install Playwright
+        run: |
+          pip install playwright
+          playwright install chromium
+      - name: Visit and Wake Up Streamlit Apps
+        run: |
+          python -c "
+          from playwright.sync_api import sync_playwright
+          urls = [
+              'https://chang-finance.streamlit.app',
+              'https://chang-hk-hiking.streamlit.app',
+              'https://chang-family-budget.streamlit.app',
+          ]
+          with sync_playwright() as p:
+              browser = p.chromium.launch(headless=True)
+              page = browser.new_page()
+              for u in urls:
+                  print('Visiting:', u)
+                  page.goto(u, timeout=60000)
+                  page.wait_for_timeout(8000)
+                  btn = page.locator('button:has-text(\"get this app back up\")')
+                  if btn.count() > 0:
+                      print('Waking up:', u)
+                      btn.first.click()
+                      page.wait_for_timeout(15000)
+              browser.close()
+          "
