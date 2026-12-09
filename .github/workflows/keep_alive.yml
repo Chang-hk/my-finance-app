@@ -1,4 +1,4 @@
-name: Keep 3 Streamlit Apps Awake
+name: Keep 4 Streamlit Apps Awake
 
 on:
   schedule:
