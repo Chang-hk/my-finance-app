@@ -21,6 +21,7 @@ jobs:
               'https://chang-finance.streamlit.app',
               'https://chang-hk-hiking.streamlit.app',
               'https://chang-family-budget.streamlit.app',
+              'https://chang-reading.streamlit.app',
           ]
           with sync_playwright() as p:
               browser = p.chromium.launch(headless=True)
